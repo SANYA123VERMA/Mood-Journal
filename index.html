@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mood Journal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: rgba(255,255,255,0.72);
+      --bg-secondary: rgba(245,245,243,0.8);
+      --bg-tertiary: #e8e4f0;
+      --bg-info: #e6f1fb;
+      --text-primary: #1a1a18;
+      --text-secondary: #5f5e5a;
+      --text-tertiary: #888780;
+      --text-info: #185fa5;
+      --border-tertiary: rgba(26,26,24,0.10);
+      --border-secondary: rgba(26,26,24,0.18);
+      --border-primary: rgba(26,26,24,0.32);
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --glass-blur: blur(18px);
+      --shadow-card: 0 4px 24px rgba(100,80,180,0.08), 0 1px 4px rgba(0,0,0,0.06);
+      --shadow-hover: 0 8px 32px rgba(100,80,180,0.14), 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: rgba(30,28,40,0.78);
+        --bg-secondary: rgba(42,40,55,0.82);
+        --bg-tertiary: #181622;
+        --bg-info: #0c2b45;
+        --text-primary: #f0efe9;
+        --text-secondary: #b4b2a9;
+        --text-tertiary: #888780;
+        --text-info: #85b7eb;
+        --border-tertiary: rgba(240,239,233,0.08);
+        --border-secondary: rgba(240,239,233,0.16);
+        --border-primary: rgba(240,239,233,0.28);
+        --shadow-card: 0 4px 24px rgba(0,0,0,0.3);
+        --shadow-hover: 0 8px 32px rgba(0,0,0,0.45);
+      }
+    }
+
+    /* Animated gradient background */
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(135deg, #c8b8f0 0%, #b8d4f8 30%, #f0c8e8 60%, #c8f0d8 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 12s ease infinite;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body::before {
+        background: linear-gradient(135deg, #1a1430 0%, #0d1a2e 30%, #1e0d20 60%, #0d1e18 100%);
+        background-size: 400% 400%;
+      }
+    }
+
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating orbs */
+    body::after {
+      content: '';
+      position: fixed;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(160,120,255,0.18) 0%, transparent 70%);
+      top: -80px;
+      right: -80px;
+      z-index: -1;
+      animation: orbFloat 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes orbFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50%       { transform: translate(-20px, 30px) scale(1.08); }
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+      animation: slideDown 0.6s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6b46c1, #3b82f6, #8b5cf6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+      filter: drop-shadow(0 2px 8px rgba(107,70,193,0.18));
+    }
+
+    .header p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .date-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-info);
+      background: var(--bg-info);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 8px;
+      letter-spacing: 0.4px;
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 2px 8px rgba(55,138,221,0.15);
+    }
+
+    /* Glass Card */
+    .card {
+      background: var(--bg-primary);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.25s ease, transform 0.25s ease;
+      animation: fadeUp 0.5s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-1px);
+    }
+
+    .card:nth-child(1) { animation-delay: 0.05s; }
+    .card:nth-child(2) { animation-delay: 0.12s; }
+    .card:nth-child(3) { animation-delay: 0.18s; }
+    .card:nth-child(4) { animation-delay: 0.24s; }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+    }
+
+    /* Mood Grid */
+    .mood-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .mood-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: var(--radius-md);
+      background: var(--bg-secondary);
+      backdrop-filter: blur(8px);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease, border-color 0.15s, background 0.15s;
+      font-size: 24px;
+      line-height: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Ripple on click */
+    .mood-btn::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0; left: 0;
+      background: radial-gradient(circle, rgba(255,255,255,0.5) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .mood-btn:active::after { opacity: 1; transition: opacity 0s; }
+
+    .mood-btn span {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .mood-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 6px 20px rgba(107,70,193,0.18);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .mood-btn.active {
+      transform: scale(1.08);
+      border-width: 1.5px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+
+    .mood-btn[data-mood="rad"].active    { background: #eaf3de; border-color: #639922; box-shadow: 0 4px 16px rgba(99,153,34,0.25); }
+    .mood-btn[data-mood="good"].active   { background: #e1f5ee; border-color: #1d9e75; box-shadow: 0 4px 16px rgba(29,158,117,0.25); }
+    .mood-btn[data-mood="meh"].active    { background: #faeeda; border-color: #ef9f27; box-shadow: 0 4px 16px rgba(239,159,39,0.25); }
+    .mood-btn[data-mood="bad"].active    { background: #faece7; border-color: #d85a30; box-shadow: 0 4px 16px rgba(216,90,48,0.25); }
+    .mood-btn[data-mood="awful"].active  { background: #fcebeb; border-color: #e24b4a; box-shadow: 0 4px 16px rgba(226,75,74,0.25); }
+
+    /* Energy Slider */
+    .energy-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 1.25rem;
+    }
+
+    .energy-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-width: 52px;
+    }
+
+    input[type=range] {
+      flex: 1;
+      height: 4px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: var(--border-tertiary);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 2px solid var(--bg-primary);
+      box-shadow: 0 0 0 1px var(--border-secondary);
+      cursor: pointer;
+    }
+
+    .energy-val {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+      min-width: 22px;
+      text-align: right;
+    }
+
+    /* Tags */
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border-secondary);
+      background: var(--bg-secondary);
+      backdrop-filter: blur(6px);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+      font-family: 'DM Sans', sans-serif;
+      user-select: none;
+    }
+
+    .tag:hover {
+      border-color: var(--border-primary);
+      color: var(--text-primary);
+      transform: scale(1.06);
+      box-shadow: 0 2px 10px rgba(107,70,193,0.12);
+    }
+
+    .tag.sel {
+      background: linear-gradient(135deg, #e6f1fb, #d8e8f8);
+      border-color: #378add;
+      color: #185fa5;
+      font-weight: 500;
+      transform: scale(1.06);
+      box-shadow: 0 2px 10px rgba(55,138,221,0.22);
+    }
+
+    /* Textarea */
+    textarea {
+      width: 100%;
+      min-height: 82px;
+      resize: none;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-secondary);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-tertiary);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      line-height: 1.6;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    textarea:focus {
+      border-color: #6b46c1;
+      box-shadow: 0 0 0 3px rgba(107,70,193,0.12);
+    }
+
+    textarea::placeholder { color: var(--text-tertiary); }
+
+    /* Save Button */
+    .save-btn {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #6b46c1, #3b82f6);
+      background-size: 200% 200%;
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease, background-position 0.4s ease;
+      margin-top: 1rem;
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(107,70,193,0.3);
+    }
+
+    .save-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -75%;
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+      transform: skewX(-20deg);
+      animation: shimmer 2.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0%   { left: -75%; }
+      100% { left: 130%; }
+    }
+
+    .save-btn:hover {
+      background-position: right center;
+      box-shadow: 0 6px 24px rgba(107,70,193,0.45);
+      transform: translateY(-1px);
+    }
+
+    .save-btn:active { transform: scale(0.97); }
+
+    /* Chart */
+    .chart-wrap { display: none; }
+
+    .mini-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 64px;
+      margin-top: 10px;
+    }
+
+    .mini-bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-bar {
+      width: 100%;
+      border-radius: 3px 3px 0 0;
+      min-height: 4px;
+      transition: height 0.4s ease;
+    }
+
+    .mini-bar-lbl {
+      font-size: 9px;
+      color: var(--text-tertiary);
+    }
+
+    /* Log */
+    .log-section { margin-top: 1.5rem; }
+
+    .log-header {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .entry-card {
+      background: var(--bg-primary);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 8px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      animation: fadeUp 0.35s cubic-bezier(0.22,1,0.36,1) both;
+      box-shadow: var(--shadow-card);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .entry-card:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateX(3px);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .entry-emoji { font-size: 26px; flex-shrink: 0; margin-top: 1px; }
+
+    .entry-body { flex: 1; min-width: 0; }
+
+    .entry-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .entry-mood-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .entry-time {
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    .entry-energy-bar {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--bg-secondary);
+      margin-top: 6px;
+      overflow: hidden;
+    }
+
+    .entry-energy-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .entry-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .entry-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .entry-tag {
+      font-size: 10px;
+      background: var(--bg-info);
+      color: var(--text-info);
+      padding: 2px 8px;
+      border-radius: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-tertiary);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <h1>Mood Journal</h1>
+      <p>Track how you feel every day</p>
+      <div class="date-badge" id="dateBadge"></div>
+    </div>
+
+    <!-- Mood Picker -->
+    <div class="card">
+      <div class="section-label">How are you feeling today?</div>
+      <div class="mood-grid">
+        <button class="mood-btn" data-mood="rad"   onclick="selectMood(this)">😄<span>Rad</span></button>
+        <button class="mood-btn" data-mood="good"  onclick="selectMood(this)">🙂<span>Good</span></button>
+        <button class="mood-btn" data-mood="meh"   onclick="selectMood(this)">😐<span>Meh</span></button>
+        <button class="mood-btn" data-mood="bad"   onclick="selectMood(this)">😟<span>Bad</span></button>
+        <button class="mood-btn" data-mood="awful" onclick="selectMood(this)">😣<span>Awful</span></button>
+      </div>
+      <div class="energy-row">
+        <span class="energy-label">Energy</span>
+        <input type="range" min="1" max="10" value="5" step="1" id="energySlider" oninput="updateEnergy(this.value)" />
+        <span class="energy-val" id="energyVal">5</span>
+      </div>
+    </div>
+
+    <!-- Tags -->
+    <div class="card">
+      <div class="section-label">Why do you feel this way?</div>
+      <div class="tags-wrap">
+        <span class="tag" onclick="toggleTag(this)">Work stress</span>
+        <span class="tag" onclick="toggleTag(this)">Slept well</span>
+        <span class="tag" onclick="toggleTag(this)">Worked out</span>
+        <span class="tag" onclick="toggleTag(this)">Met a friend</span>
+        <span class="tag" onclick="toggleTag(this)">Did nothing</span>
+        <span class="tag" onclick="toggleTag(this)">Good food</span>
+        <span class="tag" onclick="toggleTag(this)">Nice weather</span>
+        <span class="tag" onclick="toggleTag(this)">Feeling tired</span>
+        <span class="tag" onclick="toggleTag(this)">Excited</span>
+      </div>
+    </div>
+
+    <!-- Note -->
+    <div class="card">
+      <div class="section-label">Anything else on your mind?</div>
+      <textarea id="noteInput" placeholder="Write about your day... anything goes..."></textarea>
+      <button class="save-btn" onclick="saveEntry()">Save Entry ✓</button>
+    </div>
+
+    <!-- Chart -->
+    <div class="card chart-wrap" id="chartWrap">
+      <div class="section-label">This week's mood</div>
+      <div class="mini-bars" id="miniBars"></div>
+    </div>
+
+    <!-- Log -->
+    <div class="log-section">
+      <div class="log-header">Past Entries</div>
+      <div id="logList">
+        <div class="empty-state">No entries yet.<br>Save your first mood above!</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const moods = {
+      rad:   { emoji: '😄', color: '#639922', score: 5 },
+      good:  { emoji: '🙂', color: '#1d9e75', score: 4 },
+      meh:   { emoji: '😐', color: '#ef9f27', score: 3 },
+      bad:   { emoji: '😟', color: '#d85a30', score: 2 },
+      awful: { emoji: '😣', color: '#e24b4a', score: 1 },
+    };
+
+    let selectedMood = null;
+    let entries = [];
+
+    // Set date
+    const now = new Date();
+    document.getElementById('dateBadge').textContent =
+      now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    function selectMood(btn) {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedMood = btn.dataset.mood;
+    }
+
+    function updateEnergy(v) {
+      document.getElementById('energyVal').textContent = v;
+    }
+
+    function toggleTag(el) {
+      el.classList.toggle('sel');
+    }
+
+    function saveEntry() {
+      if (!selectedMood) {
+        alert('Please select your mood first!');
+        return;
+      }
+      const energy = parseInt(document.getElementById('energySlider').value);
+      const note   = document.getElementById('noteInput').value.trim();
+      const selTags = [...document.querySelectorAll('.tag.sel')].map(t => t.textContent);
+      const time   = new Date();
+
+      entries.unshift({ mood: selectedMood, energy, note, tags: selTags, time });
+      renderLog();
+      renderChart();
+      resetForm();
+    }
+
+    function resetForm() {
+      document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tag').forEach(t => t.classList.remove('sel'));
+      document.getElementById('noteInput').value = '';
+      document.getElementById('energySlider').value = 5;
+      document.getElementById('energyVal').textContent = '5';
+      selectedMood = null;
+    }
+
+    function renderLog() {
+      const list = document.getElementById('logList');
+      if (entries.length === 0) {
+        list.innerHTML = '<div class="empty-state">No entries yet.<br>Save your first mood above!</div>';
+        return;
+      }
+      list.innerHTML = entries.map(e => {
+        const m = moods[e.mood];
+        const t = e.time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        const tagsHtml = e.tags.map(tag => `<span class="entry-tag">${tag}</span>`).join('');
+        const noteHtml = e.note ? `<div class="entry-note">${e.note}</div>` : '';
+        return `
+          <div class="entry-card">
+            <div class="entry-emoji">${m.emoji}</div>
+            <div class="entry-body">
+              <div class="entry-meta">
+                <span class="entry-mood-name">${e.mood.charAt(0).toUpperCase() + e.mood.slice(1)}</span>
+                <span class="entry-time">${t}</span>
+              </div>
+              <div class="entry-energy-bar">
+                <div class="entry-energy-fill" style="width:${e.energy * 10}%; background:${m.color}"></div>
+              </div>
+              ${noteHtml}
+              ${e.tags.length ? `<div class="entry-tags-row">${tagsHtml}</div>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderChart() {
+      const wrap = document.getElementById('chartWrap');
+      const bars = document.getElementById('miniBars');
+      wrap.style.display = 'block';
+
+      const recent = entries.slice(0, 7).reverse();
+      bars.innerHTML = recent.map(e => {
+        const m = moods[e.mood];
+        const h = Math.round((m.score / 5) * 54);
+        const t = e.time.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="mini-bar-wrap">
+            <div class="mini-bar" style="height:${h}px; background:${m.color}"></div>
+            <div class="mini-bar-lbl">${t}</div>
+          </div>`;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
